@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --canvas-bg: #0b0f17;
+  --surface-bg: #101722;
+  --surface-elevated: #141d2b;
+  --border-subtle: #1e293b;
+  --border-strong: #2b3a50;
+  --text-primary: #e6ecf5;
+  --text-secondary: #93a1b5;
+  --text-muted: #64748b;
+  --accent-gold: #c9a24b;
+  --semantic-profit: #22a06b;
+  --semantic-loss: #d14343;
+  --semantic-warn: #d99126;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--canvas-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  letter-spacing: 0.008em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243247;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334663;
+}

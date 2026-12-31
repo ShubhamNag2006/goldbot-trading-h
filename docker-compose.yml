@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: goldbot
+      POSTGRES_USER: goldbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-production}
+    volumes:
+      - goldbot_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldbot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  python_engine:
+    build:
+      context: ./python_engine
+    environment:
+      DATABASE_URL: postgresql+psycopg2://goldbot:${POSTGRES_PASSWORD:-change-me-in-production}@postgres:5432/goldbot
+      ENGINE_SHARED_SECRET: ${ENGINE_SHARED_SECRET:?Set ENGINE_SHARED_SECRET}
+      GOLDBOT_DATA_DIR: /app/data
+      TRADING_MODE: PAPER_ONLY
+      ALLOW_PRIVATE_ENDPOINTS: "false"
+      ALLOW_ORDER_PLACEMENT: "false"
+      ALLOW_LIVE_TRADING: "false"
+      APPROVAL_TIMEOUT_POLICY: FAIL_CLOSED
+      GOOGLE_SHEET_NAME: "200EMA PIPELINE"
+      GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID:-}
+    volumes:
+      - goldbot_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+    environment:
+      PYTHON_ENGINE_URL: http://python_engine:8000
+      ENGINE_SHARED_SECRET: ${ENGINE_SHARED_SECRET:?Set ENGINE_SHARED_SECRET}
+      OPERATOR_PASSCODE: ${OPERATOR_PASSCODE:-}
+      TRADING_MODE: PAPER_ONLY
+    depends_on:
+      - python_engine
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  goldbot_pgdata:
+  goldbot_data:
